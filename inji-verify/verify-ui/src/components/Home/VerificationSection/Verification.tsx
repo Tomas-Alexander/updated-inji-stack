@@ -1,0 +1,56 @@
+import React, { useState } from "react";
+import Loader from "../../commons/Loader";
+import QrScanner from "./QrScanner";
+import { useAppDispatch } from "../../../redux/hooks";
+import { goToHomeScreen } from "../../../redux/features/verification/verification.slice";
+import { VerificationSteps } from "../../../utils/config";
+import { useVerificationFlowSelector } from "../../../redux/features/verification/verification.selector";
+// import { ScanOutline } from "../../../utils/theme-utils";
+import { useTranslation } from "react-i18next";
+import { Button } from "@mui/material";
+
+const Verification = () => {
+  const dispatch = useAppDispatch();
+  const { activeScreen, method } = useVerificationFlowSelector((state) => ({
+    activeScreen: state.activeScreen,
+    method: state.method,
+  }));
+  const { t } = useTranslation()
+  const [scannerActive, setScannerActive] = useState(true);
+
+  const handleBack = () => {
+    setScannerActive(false);
+    setTimeout(() => {
+      dispatch(goToHomeScreen({}));
+    }, 80);
+  };
+
+  return (
+    <div className="grid grid-cols-12 mx-auto pt-1 pb-[100px] px-[16px] lg:py-[42px] lg:px-[104px] text-center content-center justify-center">
+      <div
+        className="col-start-1 col-end-13 grid w-[110%] h-auto lg:w-[360px] aspect-square max-w-[280px] lg:max-w-none bg-cover content-center justify-center m-auto"
+        style={{
+          // backgroundImage: `url(${ScanOutline})`,
+        }}
+      >
+        {activeScreen === VerificationSteps[method].Verifying ? (
+          <Loader innerBg="bg-white" />
+        ) : (
+          <QrScanner scannerActive={scannerActive} onClose={handleBack} />
+        )}
+      </div>
+      <div className="col-span-12">
+        <Button
+          id="verification-back-button"
+          onClick={handleBack}
+          variant="outlined"
+          fullWidth
+        >
+          {t("Common:Button.back")}
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+export default Verification;
